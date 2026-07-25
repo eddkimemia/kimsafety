@@ -1,0 +1,158 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  icon        String
+  image       String?
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+}
+
+model User {
+  id              String    @id @default(cuid())
+  name            String
+  email           String    @unique
+  phone           String?
+  password        String
+  role            String    @default("customer")
+  resetToken      String?
+  resetTokenExpiry DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  orders          Order[]
+  blogs           Blog[]
+  reviews         Review[]
+}
+
+model Product {
+  id                String    @id @default(cuid())
+  name              String
+  slug              String    @unique
+  description       String?
+  shortDescription  String?
+  howToUse          String?
+  ingredients       String?
+  price             Float
+  originalPrice     Float?
+  image             String?
+  images            String?
+  categoryId        String
+  manufacturer      String?
+  brand             String?
+  dosageForm        String?
+  packSize          String?
+  activeIngredients String?
+  requiresPrescription Boolean @default(false)
+  inStock           Boolean   @default(true)
+  stockCount        Int       @default(50)
+  rating            Float     @default(0)
+  reviewCount       Int       @default(0)
+  isFeatured        Boolean   @default(false)
+  isBestseller      Boolean   @default(false)
+  isNewArrival      Boolean   @default(false)
+  discount          Float?
+  tags              String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  category          Category  @relation(fields: [categoryId], references: [id])
+  orderItems        OrderItem[]
+  reviews           Review[]
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  rating    Int
+  comment   String?
+  userId    String
+  productId String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  product   Product  @relation(fields: [productId], references: [id])
+  orderId   String?
+  order     Order?   @relation(fields: [orderId], references: [id])
+
+  @@unique([userId, productId])
+}
+
+model Order {
+  id             String      @id @default(cuid())
+  orderNumber    String      @unique
+  userId         String?
+  customerName   String
+  customerEmail  String?
+  customerPhone  String
+  deliveryAddress String
+  county         String
+  city           String?
+  notes          String?
+  subtotal       Float
+  deliveryFee    Float       @default(0)
+  total          Float
+  status         String      @default("pending")
+  paymentMethod  String      @default("mpesa")
+  deliveryDate   String?
+  insurance      String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  items          OrderItem[]
+  user           User?       @relation(fields: [userId], references: [id])
+  reviews        Review[]
+}
+
+model OrderItem {
+  id          String  @id @default(cuid())
+  orderId     String
+  productId   String
+  productName String
+  productImage String?
+  price       Float
+  quantity    Int
+  order       Order   @relation(fields: [orderId], references: [id])
+  product     Product @relation(fields: [productId], references: [id])
+}
+
+model Newsletter {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model Blog {
+  id        String   @id @default(cuid())
+  title     String
+  slug      String   @unique
+  excerpt   String?
+  content   String
+  image     String?
+  category  String?
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Prescription {
+  id        String   @id @default(cuid())
+  name      String
+  email     String?
+  phone     String?
+  fileUrl   String
+  notes     String?
+  status    String   @default("pending")
+  createdAt DateTime @default(now())
+}
